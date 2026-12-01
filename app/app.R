@@ -501,6 +501,32 @@ age_group_choices <- sort(unique(na.omit(as.character(overview$sample_age))))
 sex_composition_choices <- sort(unique(na.omit(as.character(overview$sample_sex))))
 
 app_css <- "
+
+.navbar .dropdown-menu {
+  min-width: 250px;
+  padding: 6px 0;
+  background: #ffffff;
+  border: 1px solid #b8d6ea;
+  border-radius: 8px;
+}
+.navbar .dropdown-menu a.rolls-dashboard-link {
+  display: block;
+  margin: 0 !important;
+  padding: 10px 16px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #005b8f !important;
+  background: #ffffff !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  white-space: normal;
+  text-decoration: none;
+}
+.navbar .dropdown-menu a.rolls-dashboard-link:hover,
+.navbar .dropdown-menu a.rolls-dashboard-link:focus {
+  background: #eaf4fb !important;
+}
+
 body {
   background: #ffffff;
 }
@@ -606,51 +632,43 @@ select:focus {
 }
 "
 
+rolls_back <- function(id) {
+  actionButton(paste0("rolls_back_", id), "← Back",
+               class = "rolls-back-button btn-default",
+               style = "margin-top: 14px; margin-bottom: 8px;")
+}
+
 ui <- navbarPage(
   title = "Rolls Collection",
   id = "main_navigation",
   header = tags$head(
     tags$style(HTML(app_css)),
-    # Remember tab visits in this session so Back returns to the previous tab.
     tags$script(HTML("
       $(function() {
-        var tabHistory = [];
-        var currentTab = null;
-        var returning = false;
-        var navSelector = '#main_navigation a[data-toggle=\"tab\"], #main_navigation a[data-bs-toggle=\"tab\"]';
-
-        function activeTab() {
-          var a = $(navSelector).filter(function() {
-            return $(this).parent().hasClass('active') || $(this).hasClass('active');
-          }).first();
-          return a.attr('data-value') || a.text().trim() || null;
-        }
-        function refreshButtons() {
-          $('.rolls-back-button').prop('disabled', tabHistory.length === 0)
-            .attr('title', tabHistory.length ? 'Return to ' + tabHistory[tabHistory.length - 1] : 'No previous tab');
-        }
-        currentTab = activeTab() || 'Home';
-        $(document).on('shown.bs.tab', navSelector, function() {
-          var nextTab = $(this).attr('data-value') || $(this).text().trim();
-          if (!nextTab || nextTab === currentTab) return;
-          if (!returning && currentTab) tabHistory.push(currentTab);
-          currentTab = nextTab;
-          returning = false;
-          refreshButtons();
+        var links = {
+          external_collection: 'https://penn-state-rolls-collection.github.io/rolls-data-explorer/',
+          external_adult: 'https://penn-state-rolls-collection.github.io/adult-portion-size/',
+          external_sensory: 'https://penn-state-rolls-collection.github.io/adult-sss/'
+        };
+        Object.keys(links).forEach(function(key) {
+          var a = document.querySelector('a[data-value=' + key + ']');
+          if (!a) return;
+          a.removeAttribute('data-toggle');
+          a.removeAttribute('data-bs-toggle');
+          a.removeAttribute('data-value');
+          a.removeAttribute('role');
+          a.removeAttribute('aria-controls');
+          a.removeAttribute('aria-selected');
+          a.removeAttribute('tabindex');
+          a.setAttribute('href', links[key]);
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener noreferrer');
+          a.classList.add('rolls-dashboard-link');
+          a.addEventListener('click', function(e) { e.stopPropagation(); });
         });
-        $(document).on('click', '.rolls-back-button', function(e) {
-          e.preventDefault();
-          if (!tabHistory.length) return;
-          var destination = tabHistory.pop();
-          returning = true;
-          refreshButtons();
-          Shiny.setInputValue('rolls_back_destination', {
-            tab: destination, nonce: Date.now() + Math.random()
-          }, {priority: 'event'});
-        });
-        refreshButtons();
       });
     ")),
+    
     tags$script(
       HTML("
         $(document).on('click', '.study-quality-link', function(e) {
@@ -672,7 +690,7 @@ ui <- navbarPage(
   tabPanel(
     "Home",
     fluidPage(
-      actionButton("rolls_back_home", "← Back", class = "rolls-back-button btn-default", style = "margin-top: 14px; margin-bottom: 8px;"),
+      rolls_back("home"),
       div(
         class = "home-hero",
         fluidRow(
@@ -680,6 +698,7 @@ ui <- navbarPage(
             width = 4,
             tags$img(
               src = "Barbara.jpg",
+              onerror = "this.onerror=null;this.src='https://raw.githubusercontent.com/penn-state-rolls-collection/rolls-data-explorer/main/app/www/Barbara.jpg';",
               alt = "Barbara J. Rolls",
               class = "home-photo"
             )
@@ -697,17 +716,9 @@ ui <- navbarPage(
               ),
               h3("Explore the Rolls Collection"),
               tags$ul(
-                tags$li(tags$strong("Collection Overview: "), "Use this dashboard to browse studies across the full Rolls Collection, review data quality, and identify available datasets and variables."),
-                tags$li(
-                  tags$strong("View studies in detail: "),
-                  tags$a(
-                    href = "https://penn-state-rolls-collection.github.io/adult-portion-size/",
-                    target = "_blank",
-                    rel = "noopener noreferrer",
-                    "Adult Portion Size"
-                  ),
-                  ", Energy Density, Variety, Sensory-Specific Satiety, and Child Studies. Additional detailed category dashboards will be linked here as they become available."
-                )
+                tags$li(tags$strong("Collection Overview: "), "Use the Collection Overview to browse studies across the full Rolls Collection, review data quality, and identify available datasets and variables."),
+                tags$li(tags$strong("View studies in detail: "),
+                        "Adult Portion Size, Energy Density, Variety, Sensory-Specific Satiety, and Child Studies. Use the Dashboards menu to open available category dashboards.")
               ),
               tags$a(
                 href = "https://scholarsphere.psu.edu/resources/52cfbdb6-d420-4a5c-a85a-4e5aa099e519",
@@ -747,10 +758,19 @@ ui <- navbarPage(
     )
   ),
   
+  navbarMenu(
+    "Dashboards",
+    tabPanel("Collection Overview", value = "external_collection"),
+    "----",
+    tabPanel("Adult Portion Size", value = "external_adult"),
+    tabPanel("Sensory-Specific Satiety", value = "external_sensory")
+  ),
+  
   tabPanel(
     "README",
     fluidPage(
-      actionButton("rolls_back_readme", "← Back", class = "rolls-back-button btn-default", style = "margin-top: 14px; margin-bottom: 8px;"),
+      rolls_back("readme"),
+      
       h2(class = "tab-page-title", "README"),
       p(
         "This page provides a guide to the Rolls Collection dashboard, including how to navigate the dashboard, ",
@@ -919,9 +939,10 @@ ui <- navbarPage(
   tabPanel(
     "Study Overview",
     fluidPage(
+      rolls_back("study_overview"),
       div(
         style = "display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; margin-bottom: 8px;",
-        actionButton("rolls_back_study_overview", "← Back", class = "rolls-back-button btn-default"),
+        
         actionButton("clear_overview_filters", "Clear All Filters", class = "btn-default")
       ),
       sidebarLayout(
@@ -974,7 +995,8 @@ ui <- navbarPage(
     "Data Quality",
     value = "data_quality",
     fluidPage(
-      actionButton("rolls_back_data_quality", "← Back", class = "rolls-back-button btn-default", style = "margin-top: 14px; margin-bottom: 8px;"),
+      rolls_back("data_quality"),
+      
       h2(class = "tab-page-title", "Data Quality"),
       p(
         "Select a study to view study-level missingness and completeness metrics, ",
@@ -1025,7 +1047,8 @@ ui <- navbarPage(
   tabPanel(
     "Dataset Explorer",
     fluidPage(
-      actionButton("rolls_back_dataset_explorer", "← Back", class = "rolls-back-button btn-default", style = "margin-top: 14px; margin-bottom: 8px;"),
+      rolls_back("dataset_explorer"),
+      
       h2(class = "tab-page-title", "Dataset Explorer"),
       p(
         "Explore the variables available across the Rolls Collection. Browse variables within a specific study and dataset, ",
@@ -1099,15 +1122,39 @@ ui <- navbarPage(
 )
 
 server <- function(input, output, session) {
-  # Navigate back without clearing filters or resetting selected studies.
-  observeEvent(input$rolls_back_destination, {
-    destination <- input$rolls_back_destination$tab
-    if (is.character(destination) && length(destination) == 1 &&
-        destination %in% c("Home", "README", "Study Overview", "data_quality", "Dataset Explorer")) {
-      updateNavbarPage(session, "main_navigation", selected = destination)
-    }
-  }, ignoreInit = TRUE)
   
+  back_history <- reactiveVal(character())
+  back_current <- reactiveVal(NULL)
+  back_target <- reactiveVal(NULL)
+  observeEvent(input$main_navigation, {
+    next_tab <- input$main_navigation
+    old_tab <- isolate(back_current())
+    if (identical(next_tab, old_tab)) return()
+    if (identical(next_tab, isolate(back_target()))) {
+      back_target(NULL)
+    } else if (!is.null(old_tab)) {
+      back_history(c(isolate(back_history()), old_tab))
+    }
+    back_current(next_tab)
+  }, ignoreNULL = TRUE)
+  go_back <- function() {
+    history <- isolate(back_history())
+    if (length(history)) {
+      destination <- tail(history, 1)
+      back_history(head(history, -1))
+    } else if (!identical(isolate(input$main_navigation), "Home")) {
+      destination <- "Home"
+    } else {
+      return()
+    }
+    back_target(destination)
+    updateNavbarPage(session, "main_navigation", selected = destination)
+  }
+  observeEvent(input$rolls_back_home, go_back(), ignoreInit = TRUE)
+  observeEvent(input$rolls_back_readme, go_back(), ignoreInit = TRUE)
+  observeEvent(input$rolls_back_study_overview, go_back(), ignoreInit = TRUE)
+  observeEvent(input$rolls_back_data_quality, go_back(), ignoreInit = TRUE)
+  observeEvent(input$rolls_back_dataset_explorer, go_back(), ignoreInit = TRUE)
   
   observeEvent(input$study_quality_click, {
     req(input$study_quality_click$study)
