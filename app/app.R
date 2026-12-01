@@ -33,6 +33,117 @@ if (file.exists(overview_xlsx_path)) {
 }
 
 overview_original_columns <- names(overview)
+# Shared study labels: collection overview years and assignment names.
+canonical_study_labels <- c(
+  "11day_ps" = "2004 – Eleven-Day Portion Size",
+  "1day_edxfat" = "1999 – One-Day Density Fat",
+  "2day_ed" = "1996/2006 – Two-Day Energy Density",
+  "2day_ps" = "2002 – Two-Day Portion Size",
+  "2day_psxed" = "2003 – Two-Day Portion Density",
+  "5day_ed" = "2016 – Five-Day Energy Density",
+  "5day_fv" = "2017 – Five-Day Veg Fruit",
+  "5day_ps" = "2015 – Five-Day Portion Size",
+  "air_preload" = "1999 – Air Volume Satiety",
+  "apple_preload" = "2005 – Apple Form Preload",
+  "bev_ps" = "2004 – Beverage Portion Size",
+  "bev_type" = "2003 – Beverage Type Intake",
+  "buffet_plate_size" = "Buffet Plate Size",
+  "cafeteria_ps" = "2002 – Restaurant Portion Size",
+  "carrot_ps" = "2006 – Carrot Portion Kids",
+  "cereal_vol" = "2011 – Cereal Volume Breakfast",
+  "cereal_vol_kids" = "2011 – Cereal Volume Kids",
+  "chef_ed" = "2008 – Chef Menu Calories",
+  "chef_ps" = "2004 – Chef Portion Opinions",
+  "chip_ps" = "2001 – Chip Portion Size",
+  "depo" = "1997 – Hormone Contraceptive and Intake",
+  "eatdis" = "1990/1991 – ED Behavior Olfaction",
+  "eatdis_deprivation" = "ED Overnight Fast",
+  "eatdis_mealtime" = "ED Mealtime Video",
+  "eatdis_salad_preload" = "1990 – ED Salad Preload",
+  "eatdis_vas_hourly" = "ED Hourly Ratings",
+  "eatdis_yogurt" = "Bulimia Yogurt Preload",
+  "ed_info" = "2000 – Energy Density Information",
+  "ed_methods" = "2010 – Energy Density Methods",
+  "ed_weightloss" = "2003 – Energy Density Weightloss",
+  "edxe" = "2009 – Entree Content Density",
+  "edxfat" = "1997 – Energy Density Fat",
+  "edxps" = "2001 – Density Portion Combined",
+  "elderly_cookie" = "1996 – Older Adult Cookie Intake",
+  "elderly_yogurt_preload" = "1992 – Older Adults Yogurt Preload",
+  "entrée_int" = "2010 – Entree Satiety Assessment",
+  "fat_pref" = "2000 – Fat Preference Survey",
+  "fruit_veg_ps" = "2008 – Fruit Veg Portion",
+  "fv_variety" = "2011 – Fruit Veg Snack",
+  "ig_volume_preload" = "1997 – IG Liquid Volume",
+  "iv_ig_preloads" = "1991 – Nutrient Delivery IV IG",
+  "kids_mac" = "1995 – Kids Macaroni Portion",
+  "kids_psxed" = "2013 – Preschool Density Portion",
+  "leaps_weightloss" = "2012 – LEAPS Weightloss Trial",
+  "lemonade_meals" = "1991 – Lemonade Meal Intake",
+  "liquid_vas" = "2002 – Liquid Taste Ratings",
+  "mac_ed" = "2005 – Kids Macaroni Density",
+  "mac_edxps" = "2006 – Kids ED x PS",
+  "mac_portion" = "2000 – Macaroni Portion Size",
+  "mac_ps_birch" = "2007 – Macaroni Portion Birch",
+  "milk_edxps" = "2014 – Milk Type Amount",
+  "milk_sss" = "1997 – Milk Volume Satiety",
+  "milk_sss_tastetest" = "1997 – Milk Satiety TasteTest",
+  "nutred_hormones" = "2010 – ED Hormones Weightloss",
+  "olestra_chip" = "1994 – Olestra Chip Labels",
+  "olestra_soup_preload" = "1993 – Olestra Soup Preload",
+  "peanut_vas" = "1996 – Peanut Taste Ratings",
+  "plate_size" = "2002 – Plate Size Intake",
+  "plate_spoon_size" = "Plate Spoon Size",
+  "platesize_series" = "2002-2005 – Platesize Series",
+  "png_fat" = "1997 – PNG Fat Preload",
+  "portion_choice" = "2015 – Portion Option Choice",
+  "portion_survey" = "2020 – Portion Selection Liking",
+  "premier_ed" = "2004 – PREMIER Energy Density",
+  "protien_dose" = "2008 – Protein Content Dose",
+  "ps_cost" = "2015 – Meal Cost Portion",
+  "ps_est" = "2002 – Portion Size Estimation",
+  "ps_susceptibility" = "2013 – Portion Susceptibility Meal",
+  "ps_susceptibility_leaps" = "2013 – Trained Portion Susceptibility",
+  "ps_togo" = "2016 – Doggy Bag Portion",
+  "psxsatiety" = "2017 – Bite Rate Portion",
+  "psxvariety" = "2022 – Sequential vs Simultaneous Variety",
+  "reno_diet_records" = "2000 – Reno Diet Records",
+  "riseq" = "2019 – Reasons Stop Eating",
+  "salad_preload" = "2003 – Salad Course Preload",
+  "salad_timing" = "2006 – Salad Timing Satiety",
+  "salad_timing2" = "2008 – Salad Timing Followup",
+  "sand_ps" = "2001 – Sandwich Portion Size",
+  "selfserve_snack" = "2020 – Self-Serve Snack Choice",
+  "sibutramine" = "1995 – Sibutramine Food Intake",
+  "snack_air" = "2004 – Snack Air Incorporation",
+  "sociofeed_dannys_dinner" = "1990 – Social Facilitation",
+  "soup_casserole_preload" = "1988 – Soup Casserole Water",
+  "soup_preload" = "2006 – Soup Preload Variety",
+  "soup_preload_time" = "1999 – Soup Preload Timing",
+  "soup_ps" = "2009 – Vegetable Soup Portion",
+  "soup_wl" = "2001 – Soup Weight Loss",
+  "sss_pasta" = "1997 – Pasta Sensory Satiety",
+  "sss_yogurt" = "1990 – Yogurt Satiety by Age",
+  "tomato_snack" = "2012 – Tomato Snack Intake",
+  "veg_add_sub" = "2007 – Vegetable Portion Strategy",
+  "veg_ed" = "2008 – Hidden Vegetable Density",
+  "veg_ed_kids" = "2010 – Kids Hidden Vegetables",
+  "veg_palitability" = "2018 – Vegetable Flavor Portion",
+  "veg_variety" = "2007/2008 – Vegetable Variety Adults",
+  "volume_preload" = "1996 – Volume Satiety Men",
+  "volume_preload_tastetest" = "1996 – Volume Satiety TasteTest",
+  "waterin_out" = "1997 – Water In Out",
+  "whole_vs_parts" = "1988 – Sandwich Unit Size",
+  "yogurt_preload" = "1991 – Yogurt Preload Info"
+)
+study_name <- function(x) {
+  key <- tolower(trimws(as.character(x)))
+  key[key == "mac_protion" & !is.na(key)] <- "mac_portion"
+  label <- unname(canonical_study_labels[key])
+  fallback <- str_to_title(str_replace_all(key, "_", " "))
+  ifelse(is.na(label) | !nzchar(label), fallback, label)
+}
+
 
 # Optional study-specific repository links. These columns can be added to the
 # overview CSV as data_doi and methods_archive (or with spaces in the names).
@@ -185,7 +296,7 @@ if (length(variable_completeness_missing) > 0) {
 variable_completeness <- variable_completeness %>%
   mutate(
     study = as.character(study),
-    study_display = str_to_title(str_replace_all(study, "_", " "))
+    study_display = study_name(study)
   )
 
 dataset_explorer_study_choices <- sort(unique(variable_completeness$study_display))
@@ -246,7 +357,7 @@ if (length(dataset_data_quality_missing) > 0) {
 data_quality <- data_quality %>%
   mutate(
     study = as.character(study),
-    study_display = str_to_title(str_replace_all(study, "_", " ")),
+    study_display = study_name(study),
     `Data group` = factor(
       `Data group`,
       levels = c(
@@ -276,7 +387,7 @@ data_quality <- data_quality %>%
 dataset_data_quality <- dataset_data_quality %>%
   mutate(
     study = as.character(study),
-    study_display = str_to_title(str_replace_all(study, "_", " "))
+    study_display = study_name(study)
   ) %>%
   filter(
     !str_detect(
@@ -475,11 +586,7 @@ overview <- overview %>%
   mutate(
     study = as.character(study),
     dataset = as.character(dataset),
-    study_display = if_else(
-      !is.na(dashboard_name) & nzchar(str_trim(as.character(dashboard_name))),
-      as.character(dashboard_name),
-      str_to_title(str_replace_all(study, "_", " "))
-    ),
+    study_display = study_name(study),
     dataset_display = if_else(
       is.na(dataset) | !nzchar(str_trim(dataset)),
       "",
@@ -1003,7 +1110,7 @@ ui <- navbarPage(
         "followed by a breakdown for the individual datasets that contribute to that study."
       ),
       wellPanel(
-        selectInput(
+        selectizeInput(
           inputId = "quality_study",
           label = "Choose a study:",
           choices = data_quality_study_choices,
@@ -1075,7 +1182,7 @@ ui <- navbarPage(
       fluidRow(
         column(
           width = 5,
-          selectInput(
+          selectizeInput(
             inputId = "directory_study",
             label = "Choose a study:",
             choices = dataset_explorer_study_choices,
@@ -1084,7 +1191,7 @@ ui <- navbarPage(
         ),
         column(
           width = 7,
-          selectInput(
+          selectizeInput(
             inputId = "directory_dataset",
             label = "Choose a dataset:",
             choices = character(0)
@@ -1168,7 +1275,7 @@ server <- function(input, output, session) {
       x
     }
     
-    clicked_normalized <- normalize_study_name(clicked_study)
+    clicked_normalized <- normalize_study_name(study_name(clicked_study))
     choice_normalized <- vapply(
       data_quality_study_choices,
       normalize_study_name,
@@ -1186,7 +1293,7 @@ server <- function(input, output, session) {
       "\n\n"
     )
     
-    updateSelectInput(
+    updateSelectizeInput(
       session = session,
       inputId = "quality_study",
       choices = data_quality_study_choices,
@@ -1221,7 +1328,7 @@ server <- function(input, output, session) {
     search_text <- str_trim(if (is.null(input$overview_search)) "" else input$overview_search)
     if (nzchar(search_text)) {
       searchable_columns <- intersect(
-        c("study", "dataset", "citation", "location", "year", "sample_age",
+        c("study", "study_display", "dataset", "citation", "location", "year", "sample_age",
           "sample_sex", "description", "related_publications", "pub_doi",
           "data_doi_link", "methods_archive_link"),
         names(dat)
@@ -1340,7 +1447,7 @@ server <- function(input, output, session) {
       dataset_choices
     )
     
-    updateSelectInput(
+    updateSelectizeInput(
       session,
       "directory_dataset",
       choices = dataset_choices_with_all,
