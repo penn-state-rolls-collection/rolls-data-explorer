@@ -139,6 +139,9 @@ canonical_study_labels <- c(
 study_name <- function(x) {
   key <- tolower(trimws(as.character(x)))
   key[key == "mac_protion" & !is.na(key)] <- "mac_portion"
+  key <- sub("^[0-9]{4}_", "", key)
+  aliases <- c(mac_ps = "mac_portion", sandwich_ps = "sand_ps", ps_choice = "portion_choice", sss_age_yogurt = "sss_yogurt", ivig_preload = "iv_ig_preloads", edxps_entree = "entrée_int", eatdis_hourly = "eatdis_vas_hourly")
+  hit <- match(key, names(aliases)); key[!is.na(hit)] <- unname(aliases[hit[!is.na(hit)]])
   label <- unname(canonical_study_labels[key])
   fallback <- str_to_title(str_replace_all(key, "_", " "))
   ifelse(is.na(label) | !nzchar(label), fallback, label)
@@ -823,9 +826,12 @@ ui <- navbarPage(
               ),
               h3("Explore the Rolls Collection"),
               tags$ul(
-                tags$li(tags$strong("Collection Overview: "), "Use the Collection Overview to browse studies across the full Rolls Collection, review data quality, and identify available datasets and variables."),
+                tags$li(tags$strong(tags$a(href = "https://penn-state-rolls-collection.github.io/rolls-data-explorer/", target = "_blank", rel = "noopener noreferrer", "Collection Overview"), ": "), "Use the Collection Overview to browse studies across the full Rolls Collection, review data quality, and identify available datasets and variables."),
                 tags$li(tags$strong("View studies in detail: "),
-                        "Adult Portion Size, Energy Density, Variety, Sensory-Specific Satiety, and Child Studies. Use the Dashboards menu to open available category dashboards.")
+                        tags$a(href = "https://penn-state-rolls-collection.github.io/adult-portion-size/", target = "_blank", rel = "noopener noreferrer", "Adult Portion Size"),
+                        ", Energy Density, Variety, ",
+                        tags$a(href = "https://penn-state-rolls-collection.github.io/adult-sss/", target = "_blank", rel = "noopener noreferrer", "Sensory-Specific Satiety"),
+                        ", and Child Studies.")
               ),
               tags$a(
                 href = "https://scholarsphere.psu.edu/resources/52cfbdb6-d420-4a5c-a85a-4e5aa099e519",
@@ -902,10 +908,10 @@ ui <- navbarPage(
       
       h4("Study methods and sample characteristics"),
       tags$ul(
-        tags$li(tags$strong("Sensory-specific satiety: "), "identifies studies involving sensory-specific satiety."),
+        tags$li(tags$strong(tags$a(href = "https://penn-state-rolls-collection.github.io/adult-sss/", target = "_blank", rel = "noopener noreferrer", "Sensory-specific satiety"), ": "), "identifies studies involving sensory-specific satiety."),
         tags$li(tags$strong("Preload before measured intake: "), "identifies studies that used a preload before measured intake."),
         tags$li(tags$strong("Energy-density manipulation: "), "identifies studies that manipulated energy density."),
-        tags$li(tags$strong("Portion-size manipulation: "), "identifies studies that manipulated portion size."),
+        tags$li(tags$strong(tags$a(href = "https://penn-state-rolls-collection.github.io/adult-portion-size/", target = "_blank", rel = "noopener noreferrer", "Portion-size manipulation"), ": "), "identifies studies that manipulated portion size."),
         tags$li(tags$strong("Volume manipulation: "), "identifies studies that manipulated volume."),
         tags$li(tags$strong("Fat-content manipulation: "), "identifies studies that manipulated fat content."),
         tags$li(tags$strong("Food-form manipulation: "), "identifies studies that manipulated food form."),
